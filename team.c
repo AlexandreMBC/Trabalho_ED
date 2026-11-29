@@ -52,3 +52,30 @@ void team_free(Team *t) {
     free(t->name);
     free(t);
 }
+
+void team_result(Team *t, int scored_g, int conceded_g){
+    if (conceded_g > scored_g) t->losses++;
+    else if (scored_g > conceded_g) t->wins++;
+    else t->draws++;
+
+    t->goals_scored += scored_g;
+    t->goals_conceded += conceded_g;
+}
+
+int team_goal_diff(Team *t) { return t->goals_scored - t->goals_conceded; }
+
+int team_points(Team *t) { return (t->wins * 3) + t->draws; }
+
+//Return 1 if team a > team b. 0 otherwise.
+int team_compare_rank(Team *ta, Team *tb) {
+    if (team_points(ta) > team_points(tb)) { return 1;}
+    else if  (team_points(tb) > team_points(ta)) { return 0;}
+    else if (team_wins(ta) > team_wins(tb)) { return 1;}
+    else if (team_wins(tb) > team_wins(ta)) { return 0;}
+    else if (team_goal_diff(ta) > team_goal_diff(tb)) { return 1;}
+    else if (team_goal_diff(tb) > team_goal_diff(ta)) { return 0;}
+    else if (team_goals_scored(ta) > team_goals_scored(tb)) { return 1;}
+    else if (team_goals_scored(tb) > team_goals_scored(ta)) { return 0;}
+    else if (team_id(ta) < team_id(tb)) {return 1;}
+    else { return 0;}
+}

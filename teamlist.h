@@ -23,4 +23,7 @@ Team *tl_get(TeamList *tl, int i);
 // Free the collection and every team stored in it
 void tl_free(TeamList *tl);
 
+Team* tl_find_by_id(TeamList *tl, int id);
+void tl_insert_sorted(TeamList *tl, Team *t);
+void tl_free_without_teams(TeamList *tl);
 #endif
