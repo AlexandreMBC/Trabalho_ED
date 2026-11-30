@@ -1,1 +1,0 @@
-//Carregar os arquivos e transformar eles em estruturas e dados para o resto dos módulos processar
