@@ -66,7 +66,7 @@ int team_goal_diff(Team *t) { return t->goals_scored - t->goals_conceded; }
 
 int team_points(Team *t) { return (t->wins * 3) + t->draws; }
 
-//Return 1 if team a > team b. 0 otherwise.
+
 int team_compare_rank(Team *ta, Team *tb) {
     if (team_points(ta) > team_points(tb)) { return 1;}
     else if  (team_points(tb) > team_points(ta)) { return 0;}

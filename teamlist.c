@@ -3,20 +3,20 @@
 #include <stdlib.h>
 
 
-struct node {
+struct teamnode {
     Team *team;
-    struct node *next;
-    struct node *prev;
+    TeamNode *next;
+    TeamNode *prev;
 };
 
 struct teamlist {
-    struct node *head;
-    struct node *tail;
+    TeamNode *head;
+    TeamNode *tail;
     int size;
 };
 
 TeamList *tl_create(void) {
-    TeamList *tl = malloc(sizeof(struct teamlist));
+    TeamList *tl = malloc(sizeof(TeamList));
     if (tl == NULL) return NULL;
 
     tl->head = NULL;
@@ -26,7 +26,7 @@ TeamList *tl_create(void) {
 }
 
 void tl_append(TeamList *tl, Team *t) {
-    struct node *n = malloc(sizeof(struct node));
+    TeamNode *n = malloc(sizeof(TeamNode));
     if (n == NULL) return;
 
     n->team = t;
@@ -47,7 +47,7 @@ int tl_size(TeamList *tl) {
 }
 
 Team *tl_get(TeamList *tl, int i) {
-    struct node *cur = tl->head;
+    TeamNode *cur = tl->head;
     for (int k = 0; k < i; k++)
         cur = cur->next;
     return cur->team;
@@ -56,9 +56,9 @@ Team *tl_get(TeamList *tl, int i) {
 void tl_free(TeamList *tl) {
     if (tl == NULL) return;
 
-    struct node *cur = tl->head;
+    TeamNode *cur = tl->head;
     while (cur != NULL) {
-        struct node *next = cur->next; 
+        TeamNode *next = cur->next; 
         team_free(cur->team);
         free(cur);
         cur = next;
@@ -69,18 +69,18 @@ void tl_free(TeamList *tl) {
 Team* tl_find_by_id(TeamList *tl, int id){
     if (tl == NULL) return NULL;
 
-    for(struct node *i = tl->head; i != NULL; i = i->next){
+    for(TeamNode *i = tl->head; i != NULL; i = i->next){
         if (team_id(i->team) == id) { return i->team;}
     }
     return NULL;
 }
 
-void tl_insert_sorted(TeamList *tl, Team *t){
-    struct node *n = malloc(sizeof(struct node));
+void tl_insert_ordered(TeamList *tl, Team *t){
+    TeamNode *n = malloc(sizeof(TeamNode));
     if (n == NULL) return;
     n->team = t;
 
-    if (tl->size == 0){
+    if (tl->size == 0){ //Lista vazia
         n->next = NULL;
         n->prev = NULL;
         tl->head = n;
@@ -89,8 +89,8 @@ void tl_insert_sorted(TeamList *tl, Team *t){
         return;
     }
 
-    for (struct node *i = tl->head; i !=  NULL; i = i->next){
-        if (team_compare_rank(t, i->team) == 1){
+    for (TeamNode *i = tl->head; i !=  NULL; i = i->next){
+        if (team_compare_rank(t, i->team) == 1){ //Time vem antes de algum outro time
             n->next = i;
             n->prev = i->prev;
             if (i->prev != NULL) i->prev->next = n;
@@ -101,7 +101,7 @@ void tl_insert_sorted(TeamList *tl, Team *t){
         }
     }
 
-    n->prev = tl->tail;
+    n->prev = tl->tail; //Time vem antes de nenhum
     n->next = NULL;
     tl->tail->next = n;
     tl->tail = n;
@@ -111,11 +111,17 @@ void tl_insert_sorted(TeamList *tl, Team *t){
 void tl_free_without_teams(TeamList *tl) {
     if (tl == NULL) return;
 
-    struct node *cur = tl->head;
+    TeamNode *cur = tl->head;
     while (cur != NULL) {
-        struct node *next = cur->next; 
+        TeamNode *next = cur->next; 
         free(cur);
         cur = next;
     }
     free(tl);
 }
+
+TeamNode *tl_first(TeamList *tl) { return tl->head;}
+
+TeamNode *tl_next(TeamNode *n) { return n->next;}
+
+TeamNode *tl_node_team(TeamNode *n) { return n->team;}

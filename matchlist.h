@@ -2,21 +2,30 @@
 #define MATCHLIST_H
 #include "match.h"
 
-typedef struct Node listnode;
-typedef struct matchlist Match_List;
+typedef struct matchnode MatchNode;
+typedef struct matchlist MatchList;
 
 // cria a lista encadeada
-Match_List *ml_create();
+MatchList *ml_create();
 
 // Checa se tá vazio, se sim, retorna 1, senão retorna 0
-int ml_is_empty(Match_List *ml);
+int ml_is_empty(MatchList *ml);
 
-void free_ml(Match_List *ml); 
+void ml_free(MatchList *ml); 
 
 // insere match dentro de matchlist
-void ml_insert(Match_List *ml, Match *m);
+void ml_insert(MatchList *ml, Match *m);
 
 // Retorna match;
-Match *ml_find_match(Match_List *ml, int id);
+Match *ml_find_match(MatchList *ml, int id);
+
+//Retorna um ponteiro pro primeiro node da lista de partidas
+MatchNode *ml_first(MatchList *ml);
+
+//Retorna um ponteiro pro próximo node de um node
+MatchNode *ml_next(MatchNode *n);
+
+//Retorna um ponteiro para a partida correspondente de um node
+Match *ml_node_match(MatchNode *n);
 
 #endif

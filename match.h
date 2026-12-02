@@ -20,10 +20,10 @@ int id_t1(Match *m);
 // retorna quem é time 2
 int id_t2(Match *m);
 
-//retorna pontos do time 1
+//retorna os gols do time 1
 int goals_t1(Match *m);
 
-//retorna pontos do time 2
+//retorna gols do time 2
 int goals_t2(Match *m);
 
 #endif
