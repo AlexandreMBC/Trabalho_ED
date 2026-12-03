@@ -10,24 +10,24 @@ int main(void) {
     //area dedicada aos arquivos de times
     FILE *ft = fopen("times.csv", "r");
     if (ft == NULL){
-        printf("erro ao abrir times.csv");
+        printf("erro ao abrir times.csv\n");
         return 1; 
     }
     //variaveis que vão ser lidas no while pra alocar dados a lista
     int id_time;
-    char time_nome[12];
+    char time_nome[50];
     TeamList *tl = tl_create();
     if (tl == NULL) {
-        printf("falha ao criar lista de times");
+        printf("falha ao criar lista de times\n");
         fclose(ft);
         return 1;
     }
     fscanf(ft, "%*[^\n]\n"); //pra descartar a primeira linha
-    while (fscanf(ft, " %d , %11[^,\r\n]", &id_time, time_nome) == 2){
+    while (fscanf(ft, " %d , %49[^,\r\n]", &id_time, time_nome) == 2){
         //criar o time, tratar erro, dar append no tl
         Team *t = team_create(id_time, time_nome);
         if (t == NULL) {
-            printf("falha na criação da variavel time");
+            printf("falha na criação da variavel time\n");
             tl_free(tl);
             fclose(ft);
             return 1;
@@ -37,35 +37,33 @@ int main(void) {
     fclose(ft);
 
     //area dedicada aos arquivos das partidas
-    FILE *fm = fopen("partidas_completo.csv", "r");
+    FILE *fm = fopen("partidas.csv", "r");
     if (fm == NULL){
-        printf("erro ao abrir partidas_completo.csv");
+        printf("erro ao abrir partidas.csv\n");
         tl_free(tl);
         return 1;
     }
     MatchList *ml = ml_create();
     if (ml == NULL) {
-        printf("falha ao criar lista de partidas");
+        printf("falha ao criar lista de partidas\n");
         tl_free(tl);
         fclose(fm);
         return 1;
     }
     //por questões organizacionais, eu vou declarar os ids usados nas partidas aqui
-    int id_partida, time1, time2, goals_t1, goals_t2;
-    int total_partidas = 0;
+    int id_partida, time1, time2, pontos_t1, pontos_t2;
     fscanf(fm, "%*[^\n]\n");
-    while (fscanf(fm, " %d , %d , %d , %d , %d", &id_partida, &time1, &time2, &goals_t1, &goals_t2) == 5){
+    while (fscanf(fm, " %d , %d , %d , %d , %d", &id_partida, &time1, &time2, &pontos_t1, &pontos_t2) == 5){
         //criar match, tratar erro, dar append no ml
-        Match *m = Match_Create(id_partida, time1, time2, goals_t1, goals_t2);
+        Match *m = Match_Create(id_partida, time1, time2, pontos_t1, pontos_t2);
         if (m == NULL) {
-            printf("falha na criação de match");
+            printf("falha na criação de match\n");
             ml_free(ml);
             tl_free(tl);
             fclose(fm);
             return 1;
         }
         ml_insert(ml, m);
-        total_partidas++;
     }
     fclose(fm);
 
@@ -75,7 +73,7 @@ int main(void) {
     //Classificação: ordena os times conforme os critérios da Seção 2.4.
     TeamList *lo = league_ordered_list(tl);
     if (lo == NULL) {
-        printf("falha ao ordenar lista de times");
+        printf("falha ao ordenar lista de times\n");
         ml_free(ml);
         return 1;
     }
@@ -86,7 +84,7 @@ int main(void) {
     */
     FILE *classf = fopen("classificacao.csv", "w");
     if (classf == NULL){
-        fprintf(stderr, "problema abrindo classificacao.csv");
+        fprintf(stderr, "problema abrindo classificacao.csv\n");
         ml_free(ml);
         tl_free(lo);
         return 1;
@@ -96,13 +94,13 @@ int main(void) {
     printf("Pos ID Time V E D GM GS S PG\n");
     fprintf(classf, "Pos,ID,Time,V,E,D,GM,GS,S,PG\n");
 
-    Team *campeao = NULL;
+    Team *campeao_ou_lider = NULL;
     Team *melhor_ataque = NULL;
     Team *melhor_defesa = NULL;
 
     int pos = 1;
     for (TeamNode *curr = tl_first(lo); curr != NULL; curr = tl_next(curr)){
-        Team *t = (Team *)tl_node_team(curr);
+        Team *t = tl_node_team(curr); // após ajustar retorno para Team* no teamlist.h/.c
         int id = team_id(t);
         const char *nome = team_name(t);
         int v = team_wins(t);
@@ -120,7 +118,7 @@ int main(void) {
                 pos, id, nome, v, e, d, gm, gs, s, pg);
 
         if (pos == 1) {
-            campeao = t;
+            campeao_ou_lider = t;
         }
         if (melhor_ataque == NULL || gm > team_goals_scored(melhor_ataque)) {
             melhor_ataque = t;
@@ -135,6 +133,7 @@ int main(void) {
 
     int partidas_disputadas = 0;
     int maior_diff = -1;
+    int maior_goleada_id = -1;
     const char *goleada_t1_nome = "";
     const char *goleada_t2_nome = "";
     int goleada_g1 = 0;
@@ -142,17 +141,21 @@ int main(void) {
 
     for (MatchNode *mn = ml_first(ml); mn != NULL; mn = ml_next(mn)) {
         Match *m = ml_node_match(mn);
+        int m_id = match_id(m);
         int g1 = goals_t1(m);
         int g2 = goals_t2(m);
         int diff = (g1 > g2) ? (g1 - g2) : (g2 - g1);
 
         partidas_disputadas++;
 
-        if (diff > maior_diff) {
+        // Como ml_insert insere na cabeça da lista, a ordem de leitura do arquivo
+        // corresponde a IDs menores quando há empate na diferença de gols.
+        if (diff > maior_diff || (diff == maior_diff && m_id < maior_goleada_id)) {
             Team *t1 = tl_find_by_id(lo, id_t1(m));
             Team *t2 = tl_find_by_id(lo, id_t2(m));
             if (t1 != NULL && t2 != NULL) {
                 maior_diff = diff;
+                maior_goleada_id = m_id;
                 goleada_t1_nome = team_name(t1);
                 goleada_t2_nome = team_name(t2);
                 goleada_g1 = g1;
@@ -161,22 +164,33 @@ int main(void) {
         }
     }
 
+    const int TOTAL_PARTIDAS = 45;
+
     printf("\n===== Resumo do campeonato =====\n");
-    printf("Partidas disputadas: %d de %d\n", partidas_disputadas, total_partidas);
-    if (campeao != NULL) {
-        printf("Campeão: %s (%d pontos)\n", team_name(campeao), team_points(campeao));
-    }
-    if (melhor_ataque != NULL) {
-        printf("Melhor ataque: %s (%d gols marcados)\n",
-               team_name(melhor_ataque), team_goals_scored(melhor_ataque));
-    }
-    if (melhor_defesa != NULL) {
-        printf("Melhor defesa: %s (%d gols sofridos)\n",
-               team_name(melhor_defesa), team_goals_conceded(melhor_defesa));
-    }
-    if (maior_diff >= 0) {
-        printf("Maior goleada: %s %d x %d %s\n",
-               goleada_t1_nome, goleada_g1, goleada_g2, goleada_t2_nome);
+    printf("Partidas disputadas: %d de %d\n", partidas_disputadas, TOTAL_PARTIDAS);
+
+    if (partidas_disputadas == 0) {
+        printf("Aviso: nenhuma partida foi disputada.\n");
+    } else {
+        if (campeao_ou_lider != NULL) {
+            const char *titulo = (partidas_disputadas == TOTAL_PARTIDAS)
+                                 ? "Campeão"
+                                 : "Líder";
+            printf("%s: %s (%d pontos)\n",
+                   titulo, team_name(campeao_ou_lider), team_points(campeao_ou_lider));
+        }
+        if (melhor_ataque != NULL) {
+            printf("Melhor ataque: %s (%d gols marcados)\n",
+                   team_name(melhor_ataque), team_goals_scored(melhor_ataque));
+        }
+        if (melhor_defesa != NULL) {
+            printf("Melhor defesa: %s (%d gols sofridos)\n",
+                   team_name(melhor_defesa), team_goals_conceded(melhor_defesa));
+        }
+        if (maior_diff >= 0) {
+            printf("Maior goleada: %s %d x %d %s\n",
+                   goleada_t1_nome, goleada_g1, goleada_g2, goleada_t2_nome);
+        }
     }
 
     ml_free(ml);
