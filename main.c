@@ -1,9 +1,22 @@
 #include <stdio.h>
+#include <string.h>
 #include "team.h"
 #include "teamlist.h"
 #include "match.h"
 #include "matchlist.h"
 #include "league.h"
+
+#define LARG_NOME 15
+
+// Conta caracteres UTF-8: ignora os bytes de continuação (10xxxxxx).
+static int utf8_len(const char *s)
+{
+    int n = 0;
+    for (; *s != '\0'; s++)
+        if (((unsigned char)*s & 0xC0) != 0x80)
+            n++;
+    return n;
+}
 
 int main(void) {
     //Carga: lê os arquivos times.csv e partidas.csv, guardando seus dados em memória.
@@ -91,7 +104,8 @@ int main(void) {
     }
 
     //Lista para Leitura
-    printf("Pos ID Time V E D GM GS S PG\n");
+    printf("%3s %2s %-*s %2s %2s %2s %3s %3s %3s %3s\n",
+           "Pos", "ID", LARG_NOME, "Time", "V", "E", "D", "GM", "GS", "S", "PG");
     fprintf(classf, "Pos,ID,Time,V,E,D,GM,GS,S,PG\n");
 
     Team *campeao_ou_lider = NULL;
@@ -111,8 +125,10 @@ int main(void) {
         int s = team_goal_diff(t);
         int pg = team_points(t);
 
-        printf("%d %d %s %d %d %d %d %d %d %d\n",
-               pos, id, nome, v, e, d, gm, gs, s, pg);
+        // O printf conta bytes: somamos a diferença (bytes - caracteres) à largura.
+        int largura = LARG_NOME + (int)strlen(nome) - utf8_len(nome);
+        printf("%3d %2d %-*s %2d %2d %2d %3d %3d %3d %3d\n",
+               pos, id, largura, nome, v, e, d, gm, gs, s, pg);
 
         fprintf(classf, "%d,%d,%s,%d,%d,%d,%d,%d,%d,%d\n",
                 pos, id, nome, v, e, d, gm, gs, s, pg);
