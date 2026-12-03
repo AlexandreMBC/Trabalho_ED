@@ -37,6 +37,6 @@ TeamNode *tl_first(TeamList *tl);
 TeamNode *tl_next(TeamNode *n);
 
 //Retorna um ponteiro para o time correspondente de um node
-TeamNode *tl_node_team(TeamNode *n);
+Team *tl_node_team(TeamNode *n);
 
 #endif
