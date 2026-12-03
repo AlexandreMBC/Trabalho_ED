@@ -68,6 +68,7 @@ void ml_free(MatchList *ml) {
     free(curr);
     curr = next;
   }
+}
 
   void ml_free(MatchList *ml) {
   if (ml == NULL) {
@@ -83,7 +84,6 @@ void ml_free(MatchList *ml) {
   }
 
   free(ml);
-}
 }
 
 MatchNode *ml_first(MatchList *ml) { return ml->first;}
