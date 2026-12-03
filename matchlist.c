@@ -64,6 +64,7 @@ void ml_free(MatchList *ml) {
   MatchNode *curr = ml->first;
   while (curr != NULL) {
     MatchNode *next = curr->next;
+    match_free(curr->match);
     free(curr);
     curr = next;
   }
