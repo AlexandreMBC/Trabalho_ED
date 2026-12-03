@@ -56,20 +56,6 @@ Match *ml_find_match(MatchList *ml, int id) {
   return NULL;
 }
 
-void ml_free(MatchList *ml) {
-  if (ml == NULL) {
-    return;
-  }
-
-  MatchNode *curr = ml->first;
-  while (curr != NULL) {
-    MatchNode *next = curr->next;
-    match_free(curr->match);
-    free(curr);
-    curr = next;
-  }
-}
-
   void ml_free(MatchList *ml) {
   if (ml == NULL) {
     return;
