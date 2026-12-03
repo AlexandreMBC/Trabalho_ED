@@ -21,7 +21,7 @@ void league_update_data(MatchList *ml,TeamList *tl){
 
 TeamList *league_ordered_list(TeamList *tl){
     TeamList *ordered_tl = tl_create();
-    if (ordered_tl == NULL) {fprintf(stderr,"Error: Failed to create the ordered teamlist");} //Caso dê problema (criação da lista), escreve aonde foi o problema no stderr.
+    if (ordered_tl == NULL) {fprintf(stderr,"Error: Failed to create the ordered teamlist"); return NULL;} //Caso dê problema (criação da lista), escreve aonde foi o problema no stderr.
 
     for(TeamNode *i = tl_first(tl); i != NULL; i = tl_next(i)){
         tl_insert_ordered(ordered_tl,tl_node_team(i));
@@ -29,4 +29,3 @@ TeamList *league_ordered_list(TeamList *tl){
     tl_free_without_teams(tl);
     return ordered_tl;
 }
-
