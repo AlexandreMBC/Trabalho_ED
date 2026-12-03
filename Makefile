@@ -1,42 +1,42 @@
-# Implementation choice (IMPL) lives in config.mk
-include config.mk
+# Include generated dependency files
+-include $(OBJS:.o=.d)
 
 # Compiler
 CC = gcc
 
 # Compiler flags
-CFLAGS = -Wall
+CFLAGS = -Wall -Wextra -g -MMD -MP
 
-# Source files: main.c never changes; only the TeamList implementation does
-SRCS = main.c team.c teamlist_$(IMPL).c
+# Source files
+SRCS   = $(wildcard *.c)
 
 # Object files
-OBJS = $(SRCS:.c=.o)
+OBJS   = $(SRCS:.c=.o)
 
 # Executable name
-TARGET = team_ep
+TARGET = campeonato
 
 # Phony targets
-.PHONY: all compile run clean
+.PHONY: all run clean
 
-# Default target (compile and run)
-all: compile run
+# Default target (build the executable)
+all: $(TARGET)
 
-# Explicit compile target (produces the target program)
+# Explicit compilation target
 compile: $(TARGET)
 
 # Run the executable
 run: $(TARGET)
 	./$(TARGET)
 
-# Clean up (both implementations)
+# Remove generated files
 clean:
-	rm -f *.o $(TARGET)
+	rm -f *.o *.d $(TARGET)
 
 # Compile source files into object files
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Link object files; relink whenever config.mk changes
-$(TARGET): $(OBJS) config.mk
-	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+# Link object files into the executable
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS)
