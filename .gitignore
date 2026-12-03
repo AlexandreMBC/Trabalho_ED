@@ -1,3 +1,9 @@
+# Generated object and dependency files
 *.o
-*.exe
+*.d
+
+# Compiled executable
 campeonato
+
+# Generated classification files
+classificacao.csv

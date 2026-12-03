@@ -121,12 +121,12 @@ void tl_free_without_teams(TeamList *tl) {
 }
 
 TeamNode *tl_first(TeamList *tl) { 
-    if (n == NULL) return NULL
+    if (tl == NULL) return NULL;
     return tl->head;
 }
 
 TeamNode *tl_next(TeamNode *n) { 
-    if (n == NULL) return NULL
+    if (n == NULL) return NULL;
     return n->next;
 }
 
